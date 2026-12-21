@@ -56,6 +56,11 @@ build_site <- function(release, root = project_root, directory = file.path(root,
   instruments$name <- paste(instruments$treatment, instruments$template_version)
   instruments$path <- paste0("batches/", instruments$path)
   jsonlite::write_json(instruments, file.path(data, "instruments.json"), dataframe = "rows", auto_unbox = TRUE)
+  # Postal filing: office addresses from the portals' public listings, and each state's online portal.
+  addresses <- pio_addresses(assignments, root)
+  if (contains_contact_details(addresses$pio_address)) stop("Contact details in office addresses")
+  jsonlite::write_json(addresses, file.path(data, "addresses.json"), dataframe = "rows", auto_unbox = TRUE)
+  jsonlite::write_json(state_portals(root), file.path(data, "portals.json"), auto_unbox = TRUE)
   invisible(directory)
 }
 

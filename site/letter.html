@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postal letter · RTI fieldwork</title>
+<style>
+:root{color-scheme:light;--ink:#172d35;--muted:#536a72;--line:#d6e0e1;--accent:#086b62}
+*{box-sizing:border-box}body{margin:0;background:#f7f9f8;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:32px 24px}a{color:var(--accent)}h1{font-size:1.6rem;margin:4px 0 8px}
+p{color:var(--muted);max-width:75ch}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}
+label{font-size:.85rem;font-weight:600;display:grid;gap:4px}input,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--ink)}
+textarea{min-height:64px}.actions{display:flex;gap:12px;margin:8px 0 20px}button{font:inherit;padding:9px 16px;border:0;border-radius:5px;background:var(--accent);color:white;cursor:pointer}
+.warning{background:#fff5e0;border:1px solid #e8c77a;border-radius:6px;padding:10px 14px;color:#6a4b00}
+#letter{background:white;border:1px solid var(--line);border-radius:6px;padding:40px 48px;white-space:pre-wrap;font:14px/1.55 Georgia,serif;overflow-wrap:anywhere}
+@media(max-width:650px){main{padding:20px 16px}#letter{padding:20px 16px}}
+@media print{body{background:white}.screen{display:none}main{padding:0;max-width:none}#letter{border:0;padding:0;font-size:12pt}}
+</style>
+</head>
+<body><main>
+<div class="screen">
+<a href="./">← Back to all assignments</a>
+<h1 id="title">Postal letter</h1>
+<p>The letter below is this office's issued letter with the office address added for posting. Type the filer's details once for each assistant code (RA1 to RA4); they stay in this browser only and are never sent anywhere. Then print, sign, enclose the fee and post.</p>
+<p id="filer"></p>
+<p id="notice" class="warning" hidden></p>
+<div class="form">
+<label>Your name<input id="name" autocomplete="name"></label>
+<label>Your email<input id="email" type="email" autocomplete="email"></label>
+<label>Date<input id="date" placeholder="DD-MM-YYYY"></label>
+<label>Your postal address<textarea id="address" autocomplete="street-address"></textarea></label>
+<label>Office address (edit if needed)<textarea id="office_address"></textarea></label>
+<label>Fee (Rs.)<input id="fee" value="10" inputmode="numeric"></label>
+<label>Fee paid by<input id="instrument" placeholder="Indian Postal Order / Demand Draft / court fee stamp"></label>
+<label>Instrument number and date<input id="instrument_no" placeholder="No. ______ dated ______"></label>
+</div>
+<div class="actions"><button id="print" type="button">Print letter</button><button id="copy" type="button">Copy text</button></div>
+</div>
+<div id="letter" aria-live="polite">Loading the letter…</div>
+</main>
+<script src="letter.js"></script>
+</body></html>

@@ -9,10 +9,17 @@ function cell(row, value) {
   row.appendChild(element);
   return element;
 }
-Promise.all(["assignments", "instruments"].map(name => fetch(`data/${name}.json`).then(response => {
+function link(text, href) {
+  const element = document.createElement("a");
+  element.textContent = text;
+  element.href = href;
+  return element;
+}
+Promise.all(["assignments", "instruments", "addresses", "portals"].map(name => fetch(`data/${name}.json`).then(response => {
   if (!response.ok) throw new Error(`Could not load ${name}`);
   return response.json();
-}))).then(([assignments, instruments]) => {
+}))).then(([assignments, instruments, addressRows, portals]) => {
+  const addresses = new Map(addressRows.map(row => [row.application_id, row.pio_address]));
   for (const field of fields) {
     for (const value of [...new Set(assignments.map(row => row[field]))].sort()) {
       const option = document.createElement("option");
@@ -37,6 +44,16 @@ Promise.all(["assignments", "instruments"].map(name => fetch(`data/${name}.json`
         identifier.replaceChildren(link);
       }
       for (const value of [record.state, record.office_name, record.batch_id, record.assigned_ra, labels[record.treatment]]) cell(row, value);
+      const address = addresses.get(record.application_id);
+      const postal = cell(row, address || "");
+      if (!address) {
+        const lookup = `https://www.google.com/search?q=${encodeURIComponent(`${record.office_name} ${record.state} office address`)}`;
+        postal.replaceChildren("Not on the portal: ", link("search", lookup));
+      }
+      const links = cell(row, "");
+      links.className = "links";
+      links.append(link("Postal letter", `letter.html?id=${encodeURIComponent(record.application_id)}`));
+      if (portals[record.state]) links.append(link("Online portal", portals[record.state]));
       body.appendChild(row);
     }
     document.getElementById("count").textContent = `${visible.length.toLocaleString()} of ${assignments.length.toLocaleString()} assignments`;
