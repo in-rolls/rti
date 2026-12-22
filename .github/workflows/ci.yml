@@ -20,6 +20,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-renv@v2.14.0
       - run: make check
+      - run: node --test tests/site/postal-letter.test.cjs
       - run: git diff --exit-code -- data/release
       - uses: actions/upload-artifact@v7.0.2
         with:

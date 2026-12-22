@@ -7,6 +7,11 @@ const fields = ["name", "email", "date", "address", "office_address", "fee", "in
 const remembered = ["name", "email", "address"];
 const input = Object.fromEntries(fields.map(field => [field, document.getElementById(field)]));
 const output = document.getElementById("letter");
+const addressConfirmed = document.getElementById("address_confirmed");
+const feeConfirmed = document.getElementById("fee_confirmed");
+const printButton = document.getElementById("print");
+const copyButton = document.getElementById("copy");
+const status = document.getElementById("export_status");
 const blank = "____________";
 
 function load(name) {
@@ -62,34 +67,73 @@ Promise.all(["assignments", "instruments", "addresses"].map(load)).then(([assign
   if (!/\[(?:FILER|RA\d) NAME\]/.test(letter)) {
     letter = `${letter.trimEnd()}\n\nName: [FILER NAME]\nAddress: [FILER POSTAL ADDRESS]\nEmail: [FILER EMAIL]\nDate: [DATE OF FILING]`;
   }
+  // Strip exactly one known online fee clause. Never alter the issued files
+  // or export an unknown instrument that may still claim payment.
+  const feeClause = / The application fee of Rs\. 10 has been paid(?:;\s+proof is enclosed\/submitted with this application| \(proof enclosed\))\.|,(?: the)? Rs\. 10 fee (?:is )?paid(?=\.)/g;
+  if ((letter.match(feeClause) || []).length !== 1) {
+    throw new Error("Unrecognized issued fee wording; postal export disabled");
+  }
+  letter = letter.replace(feeClause, "");
   function render() {
     for (const field of remembered) store(field, input[field].value);
-    const office = input.office_address.value.trim() || "[OFFICE POSTAL ADDRESS]";
+    const office = input.office_address.value.trim();
+    const fee = input.fee.value.trim();
+    const method = input.instrument.value.trim();
+    const reference = input.instrument_no.value.trim();
+    const amount = /^(0|[1-9][0-9]*)$/.test(fee) ? Number(fee) : NaN;
+    const blockers = [];
+    if (!office || !addressConfirmed.checked) blockers.push("verify the office address");
+    if (!Number.isSafeInteger(amount) || !feeConfirmed.checked) blockers.push("confirm the applicable fee");
+    if (amount > 0 && (!method || !reference)) blockers.push("enter the payment method and proof details");
+    const ready = blockers.length === 0;
+    printButton.disabled = copyButton.disabled = !ready;
+    status.textContent = ready ? "Ready to export." : `Before exporting: ${blockers.join("; ")}.`;
     const filled = letter
       .replace(/\[(?:FILER|RA\d) NAME\]/g, value("name"))
       .replace(/\[(?:FILER|RA\d) EMAIL\]/g, value("email"))
       .replace(/\[(?:FILER|RA\d) POSTAL ADDRESS\]/g, value("address").replace(/\s*\n\s*/g, ", "))
       .replace(/\[DATE OF FILING\]/g, value("date"))
-      .replace(/Rs\. 10(?![0-9,])/g, `Rs. ${value("fee")}`)
       .trimEnd();
     output.textContent = [
+      ...(ready ? [] : ["DRAFT — NOT READY TO MAIL", ""]),
       "To,",
       "The Public Information Officer,",
       `${record.office_name},`,
-      office,
+      office || "[OFFICE POSTAL ADDRESS]",
       `${record.state}.`,
       "",
       filled,
       "",
-      `Fee enclosed: Rs. ${value("fee")} by ${value("instrument")}, ${value("instrument_no")}.`,
-      "",
+      ...(ready && amount > 0 ? [`Fee enclosed: Rs. ${amount} by ${method} (${reference}).`, ""] : []),
       "Signature:",
       "",
       `(${record.application_id})`
     ].join("\n");
+    return ready;
   }
-  for (const field of fields) input[field].addEventListener("input", render);
-  document.getElementById("print").addEventListener("click", () => window.print());
-  document.getElementById("copy").addEventListener("click", () => navigator.clipboard.writeText(output.textContent));
+  for (const field of fields) {
+    input[field].addEventListener("input", () => {
+      if (field === "office_address") addressConfirmed.checked = false;
+      if (["fee", "instrument", "instrument_no"].includes(field)) feeConfirmed.checked = false;
+      render();
+    });
+  }
+  addressConfirmed.addEventListener("change", render);
+  feeConfirmed.addEventListener("change", render);
+  printButton.addEventListener("click", () => { if (render()) window.print(); });
+  copyButton.addEventListener("click", async () => {
+    if (!render()) return;
+    try {
+      await navigator.clipboard.writeText(output.textContent);
+      status.textContent = "Letter copied.";
+    } catch (error) {
+      status.textContent = "Could not copy the letter. Try Print letter instead.";
+    }
+  });
+  window.addEventListener("beforeprint", render);
   render();
-}).catch(error => { output.textContent = `Unable to build the letter: ${error.message}.`; });
+}).catch(error => {
+  printButton.disabled = copyButton.disabled = true;
+  output.textContent = `DRAFT — NOT READY TO MAIL\n\nUnable to build the letter: ${error.message}.`;
+  status.textContent = "Postal export unavailable.";
+});
