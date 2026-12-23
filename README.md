@@ -15,6 +15,8 @@ make check
 
 The checks verify every imported source against its SHA-256 hash, rebuild the state frames, reconcile all 1,665 issued assignments, build the viewer, run the regression tests, and lint the R code. `make ci-docker` runs the same checks in the standard `rocker/tidyverse:4.6.0` image.
 
+[Online filing burden](data/release/filing_burden.csv) compares text and PDF limits, verification prompts and payment screens in one recorded filing per study state. See the [readings](data/reference/filing_screens.csv) and [instructions for a new wave](docs/data_schema.md#filing-burden).
+
 Generated public datasets are in `data/release/`. The site is built in `_site/`; it reads those assignments and serves the preserved instruments. `make hooks` installs the privacy check before pushes.
 
 ## Repository layout
@@ -26,7 +28,7 @@ Generated public datasets are in `data/release/`. The site is built in `_site/`;
 | `config/` | Source definitions, batch catalog, form fields, and vocabularies |
 | `data/raw/` | Unmodified public source snapshots |
 | `data/reference/` | Frozen frames, issued batches, and historical records |
-| `data/release/` | Generated public authorities and assignments |
+| `data/release/` | Public authorities, assignments and filing burden |
 | `data/private/` | Local intake state and private inputs; excluded from Git |
 | `design/` | Original study plan and amendments |
 | `site/` | One viewer for all states and batches |

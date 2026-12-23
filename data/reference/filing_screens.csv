@@ -1,0 +1,6 @@
+state_code,recorded_on,recording,sha256,text_s,text_label,counter_s,counter_label,pdf_s,pdf_label,challenge_s,challenge_label,otp_s,otp_label,upi_s
+DL,2026-07-04,RTI_Delhi_Recording.mp4,4839cd1472849f9096defa0d39def00cb2a47b368322046c7987f3efab232821,72,3000 words,72,457/3000 characters entered,72,only PDF upto 1 MB,12,Enter captcha code,,,182
+KA,2026-08-18,RTI_Karnataka.mov,0a279f07c09b5634c0351cd94a27a97157ff60267c14087aae346b478c4b7da7,202,3000 words,202,550/3000 characters entered,202,only PDF upto 5 MB,52,Enter captcha code,52,Enter OTP number,312
+MH,2026-08-19,RTI1_MH.mov,1fffb106ade73b5b62f0a7746a6fa379c0454d4033d5580401d682bc682ec128,132,150 words,,,132,only PDF upto 1 MB,52,Enter captcha code,62,Enter OTP number,282
+TG,2026-08-20,RTI2_TG_WCDD.mov,9704fdd48fb21c94cef31cb1a590ace1dc1e3ad5ee03eaf1e247f040807e3a66,82,3000 characters,,,82,only PDF upto 5 MB,182,Enter security code,102,Enter OTP,262
+TN,2026-08-19,RTI_TN_02.mov,e8abd6dc45843bb85fe9e56c02c694b2b700e674dae3835173fa83fbd46d47ff,112,3000 words,112,0/3000 characters entered,112,only PDF upto 1 MB,12,Enter captcha code,52,Submit OTP,252

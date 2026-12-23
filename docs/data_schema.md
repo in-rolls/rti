@@ -1,6 +1,6 @@
 # Data dictionary
 
-`make release` generates two UTF-8 CSVs with blank strings for unavailable text. IDs are strings. Literal `NA` values in historical state sources remain literal source values; they are not interpreted as R missing values when reading the snapshots.
+`make release` generates three UTF-8 data tables and their checksums with blank strings for unavailable text. IDs are strings. Literal `NA` values in historical state sources remain literal source values; they are not interpreted as R missing values when reading the snapshots.
 
 ## Public release
 
@@ -31,3 +31,87 @@ Applications retain all assigned offices, including unreported and failed filing
 Events are append-only and may repeat a type for one application. Each has an event ID, application ID, event type, date, direction, medium, document link, and recording metadata. The allowed values and human-readable labels live in `config/vocabularies.json`; form aliases live in `config/forms.yaml`.
 
 Submissions record the form, application ID, timestamp, source-row hash, and payload hash. A previously seen source ID with a different payload requires explicit review. The submission ledger is never inferred from the latest application row.
+
+## Filing burden
+
+[filing_burden.csv](../data/release/filing_burden.csv) describes one recorded online request
+per study state in July or August 2026. It measures what a filer saw on that route.
+It cannot establish which steps were unavoidable, what the server enforced, or how long
+an ordinary filing took. Do not rank states by adding these fields. Joining by
+`state_code` repeats five observations across the assignments. It provides no independent
+variation within a state.
+
+| Column | Meaning |
+| --- | --- |
+| state_code, state | Unique study code and name from issued assignments |
+| recorded_on | Recording creation date in UTC, YYYY-MM-DD |
+| text_limit, text_unit | Number and unit printed next to the request box, words or characters |
+| counter_limit, counter_unit | Denominator and unit on the live counter. Blank if unread or unseen |
+| labels_disagree | TRUE if the number or unit differs, FALSE if both agree, blank without a counter |
+| pdf_limit_mb | Displayed maximum size in MB for the supporting PDF. Upload can be optional |
+| challenge | Prompt labeled captcha or security_code. Unknown if unseen |
+| otp_prompt | One-time password prompt observed or unknown |
+| upi_payment_screen | Unified Payments Interface option or payment screen observed or unknown. This does not establish payment method or success |
+
+### Source and reproduction
+
+The common source is the state portal's own request form as recorded during fieldwork.
+[The public readings](../data/reference/filing_screens.csv) contain short normalized labels,
+the recording name and SHA-256, and elapsed seconds from the start of the clip for each
+observation. The suffix `_s` marks seconds. A blank label and time mean no reading.
+A UPI time records the visible option alone. No private registration or payment data are needed.
+
+A model screened the ten study-state clips at ten-second intervals using local Apple Vision
+text recognition, then read selected labels from OCR. This is a single coding pass without
+independent human review. Two Rajasthan clips were outside the study. One clip per state
+was selected for legible text, attachment and payment screens, favoring the August
+walkthroughs where available. The filename and hash fix the selection. Clip length includes
+waiting and navigation outside the form. A missing prompt could reflect an earlier login,
+a different route, or a missed frame.
+
+Run `make release` offline to parse the readings and regenerate the CSV and checksums.
+Run `make check` to compare the generated rows to the release and check coverage.
+### Rebuild from a recordings folder
+
+Public releases use the reviewed CSV and R alone. Replaying private recordings requires
+macOS, Swift command line tools and Apple Vision. Download the shared Drive folder
+`rti_filing_recordings` outside the repository. Use a local path, including a mounted
+Drive folder. The reader never changes the sources or sends frames to an online service.
+
+```sh
+Rscript scripts/read_recordings.R "/path/to/rti_filing_recordings"
+```
+
+This verifies the SHA-256 of each selected recording, reruns OCR at the reviewed times
+and stops if the readings differ. The Karnataka QuickTime file can also be named
+`RTI_Karnataka` as on Drive. OCR can vary across OS versions.
+
+For a new wave supply a CSV with just `state_code,recorded_on,recording`. Use one
+row per study state, an ISO date and a neutral filename such as `DL_2027.mp4`
+(letters, numbers and underscores with a lowercase .mov or .mp4 extension).
+Do not copy dates from the old wave.
+
+```sh
+Rscript scripts/read_recordings.R "/path/to/new/recordings" "/path/to/wave.csv"
+```
+
+The second command samples at 2, 12, 22 seconds and so on without consulting prior
+timestamps or labels. Both modes replace the two candidate CSVs in
+`data/private/filing/` on success. Read the command exit status before using them.
+The reader keeps the first recognized label per field, treats a changing counter numerator
+as typing, and stops for conflicting limits or unreadable text and PDF limits.
+It normalizes the OCR spelling “choracters” to “characters.” A UPI match alone needs
+visual confirmation that the screen concerns payment. Brief prompts can be missed.
+
+Check each candidate against the video at the reported seconds. Review unknowns and
+conflicts manually. After review, replace `data/reference/filing_screens.csv`, update
+the wave description and expected results in the tests, then run `make release` and
+`make check`. Keep the prior wave in Git history. Never commit recordings or screenshots.
+
+For example, at 72 seconds Delhi says “3000 words” but shows “457/3000 characters entered.”
+The [Delhi citizen manual](https://rtionline.delhi.gov.in/UMcitizen_Eng.pdf#page=6)
+also describes a word limit. The [Tamil Nadu FAQ](https://www.rtionline.tn.gov.in/)
+describes a character limit, while the [Maharashtra guidelines](https://rtionline.maharashtra.gov.in/guidelines.php?request=)
+use words. These live guides provide context only. They can change independently of
+the recorded forms. Filing fees, payment surcharges, network restrictions and enforced
+limits require separate evidence.

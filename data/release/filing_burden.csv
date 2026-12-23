@@ -1,0 +1,6 @@
+state_code,state,recorded_on,text_limit,text_unit,counter_limit,counter_unit,labels_disagree,pdf_limit_mb,challenge,otp_prompt,upi_payment_screen
+DL,Delhi,2026-07-04,3000,words,3000,characters,TRUE,1,captcha,unknown,observed
+KA,Karnataka,2026-08-18,3000,words,3000,characters,TRUE,5,captcha,observed,observed
+MH,Maharashtra,2026-08-19,150,words,,,,1,captcha,observed,observed
+TG,Telangana,2026-08-20,3000,characters,,,,5,security_code,observed,observed
+TN,Tamil Nadu,2026-08-19,3000,words,3000,characters,TRUE,1,captcha,observed,observed
