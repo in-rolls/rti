@@ -44,14 +44,31 @@ parse_portal_names <- function(path, state_code) {
   result[!duplicated(gsub("[^a-z0-9]", "", tolower(result$office_name))), ]
 }
 
+legacy_key <- function(text) gsub("[^a-z0-9]", "", tolower(text))
+
+# Resolve collisions only after the frozen frame has supplied the office IDs.
+resolve_tg_locations <- function(frame, legacy) {
+  keys <- legacy_key(legacy$Department)
+  collisions <- unique(keys[duplicated(keys)])
+  office_keys <- legacy_key(frame$office_name)
+  for (i in which(frame$state_code == "TG" & office_keys %in% collisions)) {
+    matches <- which(keys == office_keys[i])
+    exact <- matches[legacy$Department[matches] == frame$office_name[i]]
+    if (length(exact)) matches <- exact
+    locations <- unique(legacy[matches, c("District", "Block")])
+    frame$district[i] <- if (nrow(locations) == 1L) locations$District else ""
+    frame$block[i] <- if (nrow(locations) == 1L) locations$Block else ""
+  }
+  frame
+}
+
 build_flat_frame <- function(path, legacy_path, state_code, state, portal) {
   frame <- parse_portal_names(path, state_code)
   legacy <- read_csv_text(legacy_path)
   if ("State" %in% names(legacy)) legacy <- legacy[legacy$State == state, ]
-  match_key <- function(text) gsub("[^a-z0-9]", "", tolower(text))
   # Earlier scripts retain the last legacy row for a duplicate normalized name.
-  legacy <- legacy[!duplicated(match_key(legacy$Department), fromLast = TRUE), ]
-  matches <- match(match_key(frame$office_name), match_key(legacy$Department))
+  legacy <- legacy[!duplicated(legacy_key(legacy$Department), fromLast = TRUE), ]
+  matches <- match(legacy_key(frame$office_name), legacy_key(legacy$Department))
   district <- dplyr::coalesce(legacy$District[matches], "")
   block <- dplyr::coalesce(legacy$Block[matches], "")
   if (state_code == "KA") {

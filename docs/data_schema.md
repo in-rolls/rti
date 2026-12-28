@@ -4,14 +4,14 @@
 
 ## Public release
 
-`authorities.csv` has one row per office and a unique `authority_id`. Tamil Nadu retains its original `TN-<node_id>` identifiers. Other states use a hash of normalized state, office, district, and block, with occurrence suffixes for repeated normalized keys. The input snapshots fix occurrence order.
+`authorities.csv` has one row per office and a unique `authority_id`. Tamil Nadu retains its original `TN-<node_id>` identifiers. Other states use a hash of normalized state, office, district, and block from the frozen frame, with occurrence suffixes for repeated normalized keys. The input snapshots fix occurrence order. Use the supplied IDs for joins because [Telangana location corrections](frame.md#telangana-location-matches) follow ID creation.
 
 | Column | Meaning |
 | --- | --- |
 | `authority_id` | Stable office key within the frozen frame |
 | `state`, `state_code` | Full state name and TN, TG, KA, DL, or MH |
 | `office_name` | Office label used to identify the authority on its portal |
-| `district`, `block` | Location fields from the historical classification |
+| `district`, `block` | Historical location labels with the Telangana corrections described above. Unmatched Karnataka districts may be inferred from the office name |
 | `portal` | Historical portal label |
 | `node_id`, `tree_department`, `tier` | Tamil Nadu hierarchy; blank elsewhere |
 | `dept_group` | Department grouping used for sampling |

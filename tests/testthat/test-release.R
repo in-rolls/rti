@@ -62,3 +62,32 @@ testthat::test_that("worklist writer enforces the public boundary itself", {
   written <- read_csv_text(file.path(directory, "RA1.csv"))
   testthat::expect_false(any(c("registration_number", "notes") %in% names(written)))
 })
+
+testthat::test_that("Telangana release locations respect exact names without rekeying offices", {
+  frame <- data.frame(
+    authority_id = c("a", "b", "c", "d"), state_code = c("TG", "TG", "TG", "KA"),
+    office_name = c("A-B", "A B", "A.B", "A-B"), district = "South", block = "2"
+  )
+  legacy <- data.frame(Department = c("A-B", "A B"), District = c("North", "South"), Block = c("1", "2"))
+  result <- resolve_tg_locations(frame, legacy)
+  testthat::expect_equal(result$district, c("North", "South", "", "South"))
+  testthat::expect_equal(result$block, c("1", "2", "", "2"))
+  testthat::expect_identical(result$authority_id, frame$authority_id)
+  testthat::expect_identical(result, resolve_tg_locations(frame, legacy[2:1, ]))
+  legacy$Department[2] <- "A-B"
+  testthat::expect_equal(resolve_tg_locations(frame, legacy)$district[1], "")
+})
+
+testthat::test_that("released worklists use the frame's corrected locations and original IDs", {
+  directory <- file.path(project_root, "data", "release")
+  offices <- read_csv_text(file.path(directory, "authorities.csv"))
+  issued <- read_csv_text(file.path(directory, "assignments.csv"))
+  tg <- issued[issued$state_code == "TG", ]
+  index <- match(tg$authority_id, offices$authority_id)
+  testthat::expect_equal(tg$district, offices$district[index])
+  testthat::expect_equal(tg$block, offices$block[index])
+  rows <- match(c("TG-122", "TG-260"), tg$application_id)
+  testthat::expect_equal(tg$authority_id[rows], c("faa2a39ce110", "18c83a6825d4"))
+  testthat::expect_equal(tg$district[rows], c("NA", "Thirumalagiri"))
+  testthat::expect_equal(tg$block[rows], c("Tekumatla", "NA"))
+})
