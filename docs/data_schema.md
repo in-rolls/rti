@@ -4,19 +4,21 @@
 
 ## Public release
 
-`authorities.csv` has one row per office and a unique `authority_id`. Tamil Nadu retains its original `TN-<node_id>` identifiers. Other states use a hash of normalized state, office, district, and block, with occurrence suffixes for repeated normalized keys. The input snapshots fix occurrence order.
+`authorities.csv` has one row per office and a unique `authority_id`. Tamil Nadu retains its original `TN-<node_id>` identifiers. Other states use a hash of normalized state, office, district, and block from the frozen frame, with occurrence suffixes for repeated normalized keys. The input snapshots fix occurrence order. Use the supplied IDs for joins because [Telangana location corrections](frame.md#telangana-location-matches) follow ID creation.
 
 | Column | Meaning |
 | --- | --- |
 | `authority_id` | Stable office key within the frozen frame |
 | `state`, `state_code` | Full state name and TN, TG, KA, DL, or MH |
 | `office_name` | Office label used to identify the authority on its portal |
-| `district`, `block` | Location fields from the historical classification |
+| `district`, `block` | Historical location labels with the Telangana corrections described above. Unmatched Karnataka districts may be inferred from the office name |
 | `portal` | Historical portal label |
 | `node_id`, `tree_department`, `tier` | Tamil Nadu hierarchy; blank elsewhere |
 | `dept_group` | Department grouping used for sampling |
 
 `assignments.csv` has one row per issued application and a unique `application_id`. Its `authority_id` is a many-to-one foreign key to authorities (currently each selected office occurs once). The join must preserve every assignment. Flat state batches match the frame by exact state and office label, with no fuzzy fallback. Tamil Nadu already supplies the authority ID.
+
+Identify a treatment group for reshuffling by **both** `batch_id` and `randomization_stratum`. In each joint batch, Delhi and Maharashtra randomized separately (7 legal letters among 22 in Delhi and 10 among 33 in Maharashtra). Karnataka and Telangana used one shuffle per batch. Tamil Nadu used department and tier within its batch. Office sampling groups alone do not identify these shuffles.
 
 Additional assignment columns are `batch_id`, `treatment` (`plain` or `legal_salience`), `assigned_ra`, `randomization_stratum`, `template_version`, `language`, and `channel`. An assignment does not establish that a request was filed. Source metadata and original assignment columns remain available in `data/reference/analysis_inputs/`.
 

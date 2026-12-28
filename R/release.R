@@ -8,7 +8,13 @@ read_assignments <- function(frame, root = project_root) {
     }
     assignments$state_code <- sub("-.*", "", assignments$application_id)
     if (!"dept_group" %in% names(assignments)) assignments$dept_group <- assignments$tree_department
-    if (!"randomization_stratum" %in% names(assignments)) assignments$randomization_stratum <- "batch"
+    if (!"randomization_stratum" %in% names(assignments)) {
+      assignments$randomization_stratum <- switch(batch$randomization,
+        state = assignments$state_code,
+        batch = "batch",
+        stop("Missing randomization stratum for ", batch$batch_id)
+      )
+    }
     if (!"authority_id" %in% names(assignments)) {
       # Exact portal names disambiguate offices whose normalized spellings coincide.
       key <- function(state, office) paste(state, office, sep = "|")
@@ -30,6 +36,11 @@ build_release <- function(root = project_root) {
   verify_sources(root)
   frame <- build_frames(root)
   assignments <- public_assignments(read_assignments(frame, root))
+  sources <- yaml::read_yaml(file.path(root, "config", "sources.yaml"))
+  frame <- resolve_tg_locations(frame, read_csv_text(file.path(root, sources$TG$legacy)))
+  tg <- assignments$state_code == "TG"
+  index <- match(assignments$authority_id[tg], frame$authority_id)
+  assignments[tg, c("district", "block")] <- frame[index, c("district", "block")]
   check_public_assignments(assignments)
   burden <- filing_burden(assignments, read_filing_screens(root))
   directory <- file.path(root, "data", "release")
