@@ -8,7 +8,13 @@ read_assignments <- function(frame, root = project_root) {
     }
     assignments$state_code <- sub("-.*", "", assignments$application_id)
     if (!"dept_group" %in% names(assignments)) assignments$dept_group <- assignments$tree_department
-    if (!"randomization_stratum" %in% names(assignments)) assignments$randomization_stratum <- "batch"
+    if (!"randomization_stratum" %in% names(assignments)) {
+      assignments$randomization_stratum <- switch(batch$randomization,
+        state = assignments$state_code,
+        batch = "batch",
+        stop("Missing randomization stratum for ", batch$batch_id)
+      )
+    }
     if (!"authority_id" %in% names(assignments)) {
       # Exact portal names disambiguate offices whose normalized spellings coincide.
       key <- function(state, office) paste(state, office, sep = "|")

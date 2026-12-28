@@ -18,6 +18,8 @@
 
 `assignments.csv` has one row per issued application and a unique `application_id`. Its `authority_id` is a many-to-one foreign key to authorities (currently each selected office occurs once). The join must preserve every assignment. Flat state batches match the frame by exact state and office label, with no fuzzy fallback. Tamil Nadu already supplies the authority ID.
 
+Identify a treatment group for reshuffling by **both** `batch_id` and `randomization_stratum`. In each joint batch, Delhi and Maharashtra randomized separately (7 legal letters among 22 in Delhi and 10 among 33 in Maharashtra). Karnataka and Telangana used one shuffle per batch. Tamil Nadu used department and tier within its batch. Office sampling groups alone do not identify these shuffles.
+
 Additional assignment columns are `batch_id`, `treatment` (`plain` or `legal_salience`), `assigned_ra`, `randomization_stratum`, `template_version`, `language`, and `channel`. An assignment does not establish that a request was filed. Source metadata and original assignment columns remain available in `data/reference/analysis_inputs/`.
 
 `checksums.csv` records the SHA-256 digest of each release CSV. `docs/source_manifest.csv` maps each imported file to its source repository, commit, original path, destination path, and SHA-256 digest. Generated release files are reproducible views; frozen files are evidence and must not be edited.

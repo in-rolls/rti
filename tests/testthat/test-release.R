@@ -91,3 +91,13 @@ testthat::test_that("released worklists use the frame's corrected locations and 
   testthat::expect_equal(tg$district[rows], c("NA", "Thirumalagiri"))
   testthat::expect_equal(tg$block[rows], c("Tekumatla", "NA"))
 })
+
+testthat::test_that("each joint batch randomizes separately in Delhi and Maharashtra", {
+  issued <- read_assignments(build_frames())
+  joint <- issued[issued$state_code %in% c("DL", "MH"), ]
+  for (wave in split(joint, joint$batch_id)) {
+    testthat::expect_equal(wave$randomization_stratum, wave$state_code)
+    counts <- table(wave$randomization_stratum, wave$treatment)
+    testthat::expect_equal(as.integer(counts), c(7L, 10L, 15L, 23L))
+  }
+})
